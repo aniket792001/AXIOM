@@ -12,13 +12,11 @@ export function VaultScreen({
 }) {
   const fileInputRef = useRef(null);
 
-  // RBAC Permission Checks
-  const canIngest = user
-    ? user.role !== "auditor" && (!user.permissions || user.permissions.includes("ingest"))
-    : true;
-  const canDelete = user
-    ? user.role === "admin" || (user.permissions && user.permissions.includes("delete_docs"))
-    : false;
+  const activeRole = user?.role || "analyst";
+
+  // Strict Role Permissions
+  const canIngest = activeRole !== "auditor";
+  const canDelete = activeRole === "admin";
 
   const handleFileChange = (e) => {
     const file = e.target.files?.[0];
@@ -28,35 +26,46 @@ export function VaultScreen({
     }
   };
 
-  const getRoleBadge = () => {
-    if (!user) return null;
-    if (user.role === "admin") {
-      return <span className="role-chip admin">👑 Administrator (Full Control)</span>;
+  const getRoleHeader = () => {
+    if (activeRole === "admin") {
+      return {
+        badge: "👑 Master Governance Console",
+        badgeClass: "admin",
+        title: "Master Knowledge Governance & Global Index",
+        desc: `Global document repository across all partitions (currently inspecting: ${activeTenant}). Administrators have authority to re-index, partition, and remove documents.`,
+      };
     }
-    if (user.role === "auditor") {
-      return <span className="role-chip auditor">🛡️ Compliance Auditor (Read-Only)</span>;
+    if (activeRole === "auditor") {
+      return {
+        badge: "🛡️ SOC-2 Compliance Suite",
+        badgeClass: "auditor",
+        title: "Compliance Document Reviewer (Read-Only)",
+        desc: `Auditing stored artifacts in partition ${activeTenant}. Document upload and deletion are strictly disabled to preserve evidentiary chain-of-custody.`,
+      };
     }
-    return <span className="role-chip analyst">📊 Analyst (Query & Ingest)</span>;
+    return {
+      badge: "📊 Senior Analyst Workspace",
+      badgeClass: "analyst",
+      title: "Contract & Ingestion Vault",
+      desc: `Isolated legal data room for ${user?.name || "your account"} (${activeTenant}). Documents are processed preserving Markdown tables, footnotes, and multi-hop citations.`,
+    };
   };
+
+  const headerInfo = getRoleHeader();
 
   return (
     <div className="vault-screen-canvas">
-      {/* Vault Header Banner */}
+      {/* 1. Vault Header Banner */}
       <div className="screen-header-banner">
         <div>
           <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "6px" }}>
-            <h2 className="screen-title" style={{ margin: 0 }}>
-              {user?.role === "admin" ? "Partitioned Knowledge Vault" : "My Private Knowledge Vault"}
-            </h2>
-            {getRoleBadge()}
+            <span className={`role-chip ${headerInfo.badgeClass}`}>{headerInfo.badge}</span>
+            <span className="proof-guarantee-badge">{activeRole === "auditor" ? "Read-Only Enforced" : "Isolated Partition"}</span>
           </div>
-          <p className="screen-desc">
-            {user?.role === "admin" ? (
-              <>Enterprise partition: <strong>{activeTenant}</strong>. Admins can inspect partitions and manage indexed knowledge.</>
-            ) : (
-              <>Private isolated workspace for <strong>{user?.name || "your account"}</strong> ({activeTenant}). Other users and tenants cannot access or query these files.</>
-            )}
-          </p>
+          <h2 className="screen-title" style={{ margin: 0 }}>
+            {headerInfo.title}
+          </h2>
+          <p className="screen-desc">{headerInfo.desc}</p>
         </div>
         <div className="screen-stats-badge">
           <span className="stats-number">{vaultDocs.length}</span>
@@ -64,7 +73,7 @@ export function VaultScreen({
         </div>
       </div>
 
-      {/* Upload Zone / Read-Only Notice */}
+      {/* 2. Upload Dropzone OR Compliance Notice */}
       {canIngest ? (
         <div
           className="upload-dropzone-card"
@@ -78,9 +87,9 @@ export function VaultScreen({
             accept=".pdf,.txt,.md,.json"
           />
           <div className="dropzone-icon">📁</div>
-          <div className="dropzone-text-main">Click to upload contract, document, or book file</div>
+          <div className="dropzone-text-main">Click to upload contract, filing, or addendum</div>
           <div className="dropzone-subtext">
-            Supports PDF, Markdown, Text, and JSON (automatically chunked & isolated strictly to your workspace)
+            Supports PDF, Markdown, Text, and JSON (automatically parsed with table & footnote retention)
           </div>
 
           {uploadStatus && (
@@ -92,29 +101,36 @@ export function VaultScreen({
       ) : (
         <div className="upload-dropzone-card readonly-audit-mode" title="Auditor accounts are restricted to read-only compliance inspection">
           <div className="dropzone-icon">🛡️</div>
-          <div className="dropzone-text-main">SOC-2 Read-Only Compliance Mode</div>
+          <div className="dropzone-text-main">SOC-2 Read-Only Compliance Mode Active</div>
           <div className="dropzone-subtext">
-            Document upload and partition modifications are disabled under the Auditor role.
+            Document ingestion, editing, and deletion are locked to maintain tamper-evident integrity for partition <strong>{activeTenant}</strong>.
           </div>
         </div>
       )}
 
-      {/* Document Grid */}
+      {/* 3. Document Cards Section */}
       <div className="vault-docs-section">
-        <h3 className="section-title">
-          {user?.role === "admin" ? `Active Partition Documents (${activeTenant})` : "My Isolated Documents"}
-        </h3>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
+          <h3 className="section-title">
+            {activeRole === "admin"
+              ? `Master Partition Documents (${activeTenant})`
+              : activeRole === "auditor"
+              ? `Audited Artifacts in ${activeTenant}`
+              : "My Isolated Contract Documents"}
+          </h3>
+          <span className="docs-count-tag">{vaultDocs.length} files available</span>
+        </div>
 
         {loading ? (
           <div className="loading-state-card">Loading vault index...</div>
         ) : vaultDocs.length === 0 ? (
           <div className="empty-vault-card">
             <span className="empty-icon">📭</span>
-            <div className="empty-title">No documents in your workspace yet</div>
+            <div className="empty-title">No documents in this partition yet</div>
             <div className="empty-desc">
               {canIngest
-                ? "Upload your books, PDFs, or contracts above. Only you will be able to query them."
-                : "This workspace is currently empty."}
+                ? "Upload contracts or legal filings above to index them into this partition."
+                : "No files currently archived in this partition."}
             </div>
           </div>
         ) : (
@@ -144,7 +160,7 @@ export function VaultScreen({
                     <button
                       className="doc-action-btn delete"
                       onClick={() => onDelete(doc.filename)}
-                      title="Delete from partition"
+                      title="Administrative removal from partition"
                     >
                       🗑️ Remove
                     </button>
@@ -162,4 +178,3 @@ export function VaultScreen({
     </div>
   );
 }
-

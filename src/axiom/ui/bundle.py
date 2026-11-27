@@ -20,18 +20,27 @@ ORDERED_FILES = [
     UI_DIR / "hooks" / "useVault.js",
     UI_DIR / "hooks" / "useContradiction.js",
     UI_DIR / "hooks" / "useBenchmark.js",
-    # 3. Components
+    # 3. Base Components
     UI_DIR / "components" / "Header.jsx",
     UI_DIR / "components" / "Sidebar.jsx",
+    # 4. Analyst Role Screens
     UI_DIR / "components" / "ChatScreen.jsx",
-    UI_DIR / "components" / "VaultScreen.jsx",
     UI_DIR / "components" / "DiffMatrixScreen.jsx",
-    UI_DIR / "components" / "BenchmarkScreen.jsx",
+    UI_DIR / "components" / "VaultScreen.jsx",
+    # 5. Auditor Role Screens
     UI_DIR / "components" / "HistoryScreen.jsx",
+    UI_DIR / "components" / "AuditorProofsScreen.jsx",
+    UI_DIR / "components" / "AuditorCertScreen.jsx",
+    # 6. Admin Role Screens
+    UI_DIR / "components" / "AdminTelemetryScreen.jsx",
+    UI_DIR / "components" / "AdminPartitionsScreen.jsx",
+    UI_DIR / "components" / "BenchmarkScreen.jsx",
+    # 7. Drawers & Modals
     UI_DIR / "components" / "CitationDrawer.jsx",
     UI_DIR / "components" / "ProfileModal.jsx",
     UI_DIR / "components" / "DocumentVisualizerModal.jsx",
     UI_DIR / "components" / "AuthGateModal.jsx",
+    # 8. Main AppShell Orchestrator
     UI_DIR / "components" / "AppShell.jsx",
 ]
 
@@ -50,8 +59,8 @@ def clean_source(content: str) -> str:
 def build_bundle():
     bundle_parts = [
         "/* ==========================================================================\n"
-        "   AXIOM SCORE ENGINE - COMPILED REACT APPLICATION BUNDLE (v3.0)\n"
-        "   Linear / Stripe Clean Enterprise Aesthetic - Zero Congestion Design\n"
+        "   AXIOM SCORE ENGINE - COMPILED REACT APPLICATION BUNDLE (v3.2 - ROLE BASED)\n"
+        "   Linear / Stripe Clean Enterprise Aesthetic - Strict Role-Per-View RBAC\n"
         "   Assembled from modular source components (100% Expo / React Native Portable)\n"
         "   ========================================================================== */\n",
         "const { useState, useEffect, useRef, useMemo, useCallback } = React;\n",

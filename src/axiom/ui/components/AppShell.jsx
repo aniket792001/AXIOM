@@ -6,12 +6,16 @@ import { VaultScreen } from "./VaultScreen.jsx";
 import { DiffMatrixScreen } from "./DiffMatrixScreen.jsx";
 import { BenchmarkScreen } from "./BenchmarkScreen.jsx";
 import { HistoryScreen } from "./HistoryScreen.jsx";
+import { AuditorProofsScreen } from "./AuditorProofsScreen.jsx";
+import { AuditorCertScreen } from "./AuditorCertScreen.jsx";
+import { AdminTelemetryScreen } from "./AdminTelemetryScreen.jsx";
+import { AdminPartitionsScreen } from "./AdminPartitionsScreen.jsx";
 import { DocumentVisualizerModal } from "./DocumentVisualizerModal.jsx";
 import { ProfileModal } from "./ProfileModal.jsx";
 import { AuthGateModal } from "./AuthGateModal.jsx";
 import { CitationDrawer } from "./CitationDrawer.jsx";
 
-import { useAuth } from "../hooks/useAuth.js";
+import { useAuth, ROLE_CONFIGS } from "../hooks/useAuth.js";
 import { useChat } from "../hooks/useChat.js";
 import { useVault } from "../hooks/useVault.js";
 import { useContradiction } from "../hooks/useContradiction.js";
@@ -20,7 +24,6 @@ import { api } from "../services/api.js";
 
 export function AppShell() {
   const [theme, setTheme] = useState(() => localStorage.getItem("axiom_theme") || "light");
-  const [activeTab, setActiveTab] = useState("chat");
   const [modelProvider, setModelProvider] = useState("gemini");
 
   // Modals & Drawers state
@@ -34,8 +37,31 @@ export function AppShell() {
     localStorage.setItem("axiom_theme", theme);
   }, [theme]);
 
-  // Hooks
+  // Auth & Roles
   const auth = useAuth();
+  const activeRole = auth.user?.role || "analyst";
+  const roleConfig = ROLE_CONFIGS[activeRole] || ROLE_CONFIGS.analyst;
+
+  const [activeTab, setActiveTab] = useState(() => roleConfig.defaultTab);
+
+  // Strict RBAC Route Guard: ensure activeTab strictly belongs to current active role
+  useEffect(() => {
+    if (!auth.user) return;
+    const allowedTabs = roleConfig.tabs.map((t) => t.id);
+    if (!allowedTabs.includes(activeTab)) {
+      setActiveTab(roleConfig.defaultTab);
+    }
+  }, [auth.user, activeRole, roleConfig, activeTab]);
+
+  const handleSwitchRole = (newRole) => {
+    const newUser = auth.switchRole(newRole);
+    if (newUser) {
+      const cfg = ROLE_CONFIGS[newRole] || ROLE_CONFIGS.analyst;
+      setActiveTab(cfg.defaultTab);
+    }
+  };
+
+  // Other Core Hooks
   const chat = useChat({
     activeTenant: auth.activeTenant,
     user: auth.user,
@@ -79,13 +105,14 @@ export function AppShell() {
         />
       )}
 
-      {/* 2. SIDEBAR */}
+      {/* 2. DYNAMIC RBAC SIDEBAR */}
       <Sidebar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         user={auth.user}
         onOpenProfile={() => setShowProfileModal(true)}
         onLogout={auth.logout}
+        onSwitchRole={handleSwitchRole}
       />
 
       {/* 3. MAIN WORKSPACE CONTAINER */}
@@ -101,11 +128,13 @@ export function AppShell() {
           user={auth.user}
           onOpenProfile={() => setShowProfileModal(true)}
           isProcessing={chat.isProcessing}
+          onSwitchRole={handleSwitchRole}
         />
 
-        {/* 4. ACTIVE SCREEN VIEWPORT (FLUID & SPACIOUS) */}
+        {/* 4. ACTIVE SCREEN VIEWPORT (STRICT ROLE-PER-VIEW) */}
         <main className="axiom-screen-viewport">
-          {activeTab === "chat" && (
+          {/* ANALYST ROLE SCREENS */}
+          {(activeTab === "analyst_inquiry" || activeTab === "chat") && (
             <ChatScreen
               messages={chat.messages}
               isProcessing={chat.isProcessing}
@@ -118,20 +147,7 @@ export function AppShell() {
             />
           )}
 
-          {activeTab === "vault" && (
-            <VaultScreen
-              vaultDocs={vault.vaultDocs}
-              loading={vault.loading}
-              uploadStatus={vault.uploadStatus}
-              onUpload={vault.uploadFile}
-              onDelete={vault.deleteFile}
-              onOpenVisualizer={setVisualizerTarget}
-              activeTenant={auth.activeTenant}
-              user={auth.user}
-            />
-          )}
-
-          {activeTab === "contradiction" && (
+          {(activeTab === "analyst_diff" || activeTab === "contradiction") && (
             <DiffMatrixScreen
               contractA={contradiction.contractA}
               setContractA={contradiction.setContractA}
@@ -146,24 +162,68 @@ export function AppShell() {
             />
           )}
 
-          {activeTab === "benchmark" && (
+          {(activeTab === "analyst_vault" || activeTab === "vault" || activeTab === "auditor_vault" || activeTab === "admin_governance") && (
+            <VaultScreen
+              vaultDocs={vault.vaultDocs}
+              loading={vault.loading}
+              uploadStatus={vault.uploadStatus}
+              onUpload={vault.uploadFile}
+              onDelete={vault.deleteFile}
+              onOpenVisualizer={setVisualizerTarget}
+              activeTenant={auth.activeTenant}
+              user={auth.user}
+            />
+          )}
+
+          {/* AUDITOR ROLE SCREENS */}
+          {(activeTab === "auditor_history" || activeTab === "history") && (
+            <HistoryScreen
+              activeTenant={auth.activeTenant}
+              onSelectQuery={(q) => {
+                handleSwitchRole("analyst");
+                chat.sendQuery(q);
+              }}
+              onExportCert={handleExportCert}
+            />
+          )}
+
+          {activeTab === "auditor_proofs" && (
+            <AuditorProofsScreen
+              onNavigateCert={() => setActiveTab("auditor_cert")}
+            />
+          )}
+
+          {activeTab === "auditor_cert" && (
+            <AuditorCertScreen
+              activeTenant={auth.activeTenant}
+              user={auth.user}
+              onExportCert={handleExportCert}
+            />
+          )}
+
+          {/* ADMIN ROLE SCREENS */}
+          {activeTab === "admin_telemetry" && (
+            <AdminTelemetryScreen
+              onNavigatePartitions={() => setActiveTab("admin_partitions")}
+              onNavigateBenchmarks={() => setActiveTab("admin_benchmarks")}
+            />
+          )}
+
+          {activeTab === "admin_partitions" && (
+            <AdminPartitionsScreen
+              activeTenant={auth.activeTenant}
+              setActiveTenant={auth.setActiveTenant}
+              onNavigateGovernance={() => setActiveTab("admin_governance")}
+            />
+          )}
+
+          {(activeTab === "admin_benchmarks" || activeTab === "benchmark") && (
             <BenchmarkScreen
               summary={benchmark.summary}
               testCases={benchmark.testCases}
               isRunning={benchmark.isRunning}
               error={benchmark.error}
               onRunLive={benchmark.runLive}
-            />
-          )}
-
-          {activeTab === "history" && (
-            <HistoryScreen
-              activeTenant={auth.activeTenant}
-              onSelectQuery={(q) => {
-                setActiveTab("chat");
-                chat.sendQuery(q);
-              }}
-              onExportCert={handleExportCert}
             />
           )}
         </main>

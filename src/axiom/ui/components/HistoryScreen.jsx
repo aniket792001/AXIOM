@@ -23,14 +23,19 @@ export function HistoryScreen({ activeTenant, onSelectQuery, onExportCert }) {
 
   return (
     <div className="history-screen-canvas">
+      {/* 1. Auditor Header Banner */}
       <div className="screen-header-banner">
         <div>
-          <h2 className="screen-title">Customer Audit History & Trace Log</h2>
+          <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "4px" }}>
+            <span className="role-chip auditor">🛡️ SOC-2 Compliance Suite</span>
+            <span className="proof-guarantee-badge">Immutable Ledger</span>
+          </div>
+          <h2 className="screen-title">Audit Trail Log & Execution History</h2>
           <p className="screen-desc">
             Complete cryptographic audit trail for tenant <strong>{activeTenant}</strong>. Every reasoning step, citation chunk, and grounding score is immutably persisted.
           </p>
         </div>
-        <div>
+        <div className="header-action-group">
           <button className="secondary-action-btn" onClick={fetchHistory}>
             🔄 Refresh Audit Log
           </button>
@@ -42,8 +47,8 @@ export function HistoryScreen({ activeTenant, onSelectQuery, onExportCert }) {
       ) : records.length === 0 ? (
         <div className="empty-vault-card">
           <span className="empty-icon">📜</span>
-          <div className="empty-title">No queries in this partition yet</div>
-          <div className="empty-desc">Ask a query in the Reasoning Chat to generate an immutable audit trace.</div>
+          <div className="empty-title">No audit records in this partition yet</div>
+          <div className="empty-desc">Reasoning executions from the Analyst workspace will automatically log tamper-evident traces here.</div>
         </div>
       ) : (
         <div className="audit-timeline-list">
@@ -66,20 +71,16 @@ export function HistoryScreen({ activeTenant, onSelectQuery, onExportCert }) {
                   <button
                     className="export-chip-btn"
                     onClick={() => onExportCert({ content: r.generation, citations: r.citations }, "pdf")}
+                    title="Export certified PDF audit certificate"
                   >
-                    📄 PDF
+                    📄 PDF Cert
                   </button>
                   <button
                     className="export-chip-btn"
                     onClick={() => onExportCert({ content: r.generation, citations: r.citations }, "excel")}
+                    title="Export structured Excel audit ledger"
                   >
                     📊 Excel
-                  </button>
-                  <button
-                    className="export-chip-btn replay"
-                    onClick={() => onSelectQuery(r.query)}
-                  >
-                    💬 Re-Ask
                   </button>
                 </div>
               </div>
