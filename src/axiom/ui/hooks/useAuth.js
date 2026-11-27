@@ -41,6 +41,7 @@ export const ROLE_CONFIGS = {
   analyst: {
     id: "analyst",
     label: "Senior Analyst",
+    shortLabel: "Analyst",
     icon: "📊",
     badge: "Analysis & Synthesis",
     tagline: "Legal & Financial Reasoning Studio",
@@ -60,6 +61,7 @@ export const ROLE_CONFIGS = {
   auditor: {
     id: "auditor",
     label: "Compliance Auditor",
+    shortLabel: "Auditor",
     icon: "🛡️",
     badge: "SOC-2 Compliance",
     tagline: "Zero-Hallucination Audit & Proof Suite",
@@ -80,6 +82,7 @@ export const ROLE_CONFIGS = {
   admin: {
     id: "admin",
     label: "Enterprise Admin",
+    shortLabel: "Admin",
     icon: "👑",
     badge: "Full Control",
     tagline: "Platform Governance & Infrastructure Telemetry",

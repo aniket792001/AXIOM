@@ -26,6 +26,16 @@ export function AppShell() {
   const [theme, setTheme] = useState(() => localStorage.getItem("axiom_theme") || "light");
   const [modelProvider, setModelProvider] = useState("gemini");
 
+  // Responsive Sidebar States
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    try {
+      return window.innerWidth > 768 && window.innerWidth < 1100;
+    } catch {
+      return false;
+    }
+  });
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
   // Modals & Drawers state
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [selectedCitation, setSelectedCitation] = useState(null);
@@ -36,6 +46,17 @@ export function AppShell() {
     document.documentElement.setAttribute("data-theme", theme);
     localStorage.setItem("axiom_theme", theme);
   }, [theme]);
+
+  // Handle window resizing
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth >= 1024 && mobileMenuOpen) {
+        setMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, [mobileMenuOpen]);
 
   // Auth & Roles
   const auth = useAuth();
@@ -58,6 +79,9 @@ export function AppShell() {
     if (newUser) {
       const cfg = ROLE_CONFIGS[newRole] || ROLE_CONFIGS.analyst;
       setActiveTab(cfg.defaultTab);
+    }
+    if (mobileMenuOpen) {
+      setMobileMenuOpen(false);
     }
   };
 
@@ -105,7 +129,15 @@ export function AppShell() {
         />
       )}
 
-      {/* 2. DYNAMIC RBAC SIDEBAR */}
+      {/* 2. MOBILE BACKDROP OVERLAY */}
+      {mobileMenuOpen && (
+        <div
+          className="mobile-sidebar-backdrop active"
+          onClick={() => setMobileMenuOpen(false)}
+        />
+      )}
+
+      {/* 3. DYNAMIC RBAC SIDEBAR (DESKTOP + TABLET + MOBILE DRAWER) */}
       <Sidebar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
@@ -113,9 +145,13 @@ export function AppShell() {
         onOpenProfile={() => setShowProfileModal(true)}
         onLogout={auth.logout}
         onSwitchRole={handleSwitchRole}
+        collapsed={sidebarCollapsed}
+        setCollapsed={setSidebarCollapsed}
+        mobileOpen={mobileMenuOpen}
+        onCloseMobile={() => setMobileMenuOpen(false)}
       />
 
-      {/* 3. MAIN WORKSPACE CONTAINER */}
+      {/* 4. MAIN WORKSPACE CONTAINER */}
       <div className="axiom-main-workspace">
         <Header
           activeTab={activeTab}
@@ -129,9 +165,10 @@ export function AppShell() {
           onOpenProfile={() => setShowProfileModal(true)}
           isProcessing={chat.isProcessing}
           onSwitchRole={handleSwitchRole}
+          onToggleMobileMenu={() => setMobileMenuOpen(!mobileMenuOpen)}
         />
 
-        {/* 4. ACTIVE SCREEN VIEWPORT (STRICT ROLE-PER-VIEW) */}
+        {/* 5. ACTIVE SCREEN VIEWPORT (STRICT ROLE-PER-VIEW) */}
         <main className="axiom-screen-viewport">
           {/* ANALYST ROLE SCREENS */}
           {(activeTab === "analyst_inquiry" || activeTab === "chat") && (
@@ -229,14 +266,14 @@ export function AppShell() {
         </main>
       </div>
 
-      {/* 5. CITATION SLIDE-OVER DRAWER */}
+      {/* 6. CITATION SLIDE-OVER DRAWER */}
       <CitationDrawer
         citation={selectedCitation}
         onClose={() => setSelectedCitation(null)}
         onOpenVisualizer={setVisualizerTarget}
       />
 
-      {/* 6. DOCUMENT VISUALIZER MODAL */}
+      {/* 7. DOCUMENT VISUALIZER MODAL */}
       {visualizerTarget && (
         <DocumentVisualizerModal
           target={visualizerTarget}
@@ -244,7 +281,7 @@ export function AppShell() {
         />
       )}
 
-      {/* 7. PROFILE & SETTINGS MODAL */}
+      {/* 8. PROFILE & SETTINGS MODAL */}
       {showProfileModal && auth.user && (
         <ProfileModal
           user={auth.user}

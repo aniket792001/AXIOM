@@ -392,6 +392,7 @@ const ROLE_CONFIGS = {
   analyst: {
     id: "analyst",
     label: "Senior Analyst",
+    shortLabel: "Analyst",
     icon: "📊",
     badge: "Analysis & Synthesis",
     tagline: "Legal & Financial Reasoning Studio",
@@ -411,6 +412,7 @@ const ROLE_CONFIGS = {
   auditor: {
     id: "auditor",
     label: "Compliance Auditor",
+    shortLabel: "Auditor",
     icon: "🛡️",
     badge: "SOC-2 Compliance",
     tagline: "Zero-Hallucination Audit & Proof Suite",
@@ -431,6 +433,7 @@ const ROLE_CONFIGS = {
   admin: {
     id: "admin",
     label: "Enterprise Admin",
+    shortLabel: "Admin",
     icon: "👑",
     badge: "Full Control",
     tagline: "Platform Governance & Infrastructure Telemetry",
@@ -950,6 +953,7 @@ function Header({
   onOpenProfile,
   isProcessing,
   onSwitchRole,
+  onToggleMobileMenu,
 }) {
   const activeRole = user?.role || "analyst";
   const roleConfig = ROLE_CONFIGS[activeRole] || ROLE_CONFIGS.analyst;
@@ -958,7 +962,7 @@ function Header({
     // Analyst Screens
     analyst_inquiry: {
       title: "Reasoning Studio",
-      subtitle: "SCORE Cyclical Reasoning • Multi-Hop Contractual Traversal",
+      subtitle: "SCORE Cyclical Reasoning • Multi-Hop Clause Traversal",
     },
     analyst_diff: {
       title: "Contract Contradiction Studio",
@@ -966,7 +970,7 @@ function Header({
     },
     analyst_vault: {
       title: "Contract & Filing Vault",
-      subtitle: "Isolated Data Room • Markdown Table & Footnote Extraction",
+      subtitle: "Isolated Data Room • Table & Footnote Extraction",
     },
 
     // Auditor Screens
@@ -976,11 +980,11 @@ function Header({
     },
     auditor_proofs: {
       title: "Zero-Hallucination Proofs",
-      subtitle: "DocGrader & HallucinationGrader Verification • Epistemic Refusals",
+      subtitle: "DocGrader & HallucinationGrader Verification",
     },
     auditor_cert: {
       title: "Cryptographic Certificate Center",
-      subtitle: "SOC-2 Type II Certified Reports • SHA-256 Chain of Custody",
+      subtitle: "SOC-2 Type II Certified Reports • SHA-256 Ledger",
     },
     auditor_vault: {
       title: "Compliance Document Reviewer",
@@ -990,19 +994,19 @@ function Header({
     // Admin Screens
     admin_telemetry: {
       title: "Platform Telemetry & Health",
-      subtitle: "SCORE Engine Status • Qdrant Vector Store & Latency Diagnostics",
+      subtitle: "SCORE Engine Status • Qdrant Vector Store & Latency",
     },
     admin_partitions: {
       title: "Tenant Partition Manager",
-      subtitle: "Cross-Tenant Partition Isolation • Quotas & Data Governance",
+      subtitle: "Cross-Tenant Partition Isolation • Quotas & Governance",
     },
     admin_benchmarks: {
       title: "RAGAS Quality Benchmarks",
-      subtitle: "Golden Dataset Evaluation Suite • Automated Edge Case Regression",
+      subtitle: "Golden Dataset Evaluation Suite • Regression Testing",
     },
     admin_governance: {
       title: "Master Knowledge Governance",
-      subtitle: "Global Index Orchestration • Document Partitioning & Deletion",
+      subtitle: "Global Index Orchestration • Document Partitioning",
     },
 
     // Legacy fallbacks
@@ -1017,18 +1021,31 @@ function Header({
 
   return (
     <header className="axiom-topbar">
-      {/* 1. Left Breadcrumbs & Context Title */}
-      <div className="topbar-breadcrumb-zone">
-        <div className="breadcrumb-nav">
-          <span className="breadcrumb-root">Axiom</span>
-          <span className="breadcrumb-sep">/</span>
-          <span className={`breadcrumb-role-pill role-${activeRole}`}>
-            {roleConfig.icon} {roleConfig.label}
-          </span>
-          <span className="breadcrumb-sep">/</span>
-          <span className="breadcrumb-current">{currentMeta.title}</span>
+      {/* 1. Left Area: Hamburger Button + Breadcrumb Navigation Zone */}
+      <div className="topbar-left-zone">
+        <button
+          className="mobile-hamburger-btn"
+          onClick={onToggleMobileMenu}
+          title="Toggle Navigation Menu"
+          aria-label="Toggle Navigation Menu"
+        >
+          <span className="hamburger-bar" />
+          <span className="hamburger-bar" />
+          <span className="hamburger-bar" />
+        </button>
+
+        <div className="topbar-breadcrumb-zone">
+          <div className="breadcrumb-nav">
+            <span className="breadcrumb-root">Axiom</span>
+            <span className="breadcrumb-sep">/</span>
+            <span className={`breadcrumb-role-pill role-${activeRole}`}>
+              {roleConfig.icon} {roleConfig.shortLabel || roleConfig.label}
+            </span>
+            <span className="breadcrumb-sep">/</span>
+            <span className="breadcrumb-current" title={currentMeta.title}>{currentMeta.title}</span>
+          </div>
+          <div className="topbar-subtitle" title={currentMeta.subtitle}>{currentMeta.subtitle}</div>
         </div>
-        <div className="topbar-subtitle">{currentMeta.subtitle}</div>
       </div>
 
       {/* 2. Right Controls & Telemetry */}
@@ -1043,9 +1060,9 @@ function Header({
               onChange={(e) => setActiveTenant(e.target.value)}
               title="Administrator Cross-Tenant Partition Selector"
             >
-              <option value="default_tenant">Master Enterprise Vault (default_tenant)</option>
-              <option value="legal_contracts">Legal & Compliance Vault (legal_contracts)</option>
-              <option value="financial_filings">Financial Filings (financial_filings)</option>
+              <option value="default_tenant">Master Enterprise Vault</option>
+              <option value="legal_contracts">Legal & Compliance Vault</option>
+              <option value="financial_filings">Financial Filings</option>
               {user?.default_tenant && user.default_tenant !== "default_tenant" && (
                 <option value={user.default_tenant}>Private Vault ({user.default_tenant})</option>
               )}
@@ -1077,7 +1094,7 @@ function Header({
         {/* Engine Status Pulse */}
         <div className={`engine-status-chip ${isProcessing ? "active" : "ready"}`}>
           <span className="status-dot" />
-          <span>{isProcessing ? "Reasoning & Grading..." : "SCORE Grounded"}</span>
+          <span className="status-text">{isProcessing ? "Reasoning & Grading..." : "SCORE Grounded"}</span>
         </div>
 
         {/* Theme Toggle */}
@@ -1114,36 +1131,84 @@ function Sidebar({
   onOpenProfile,
   onLogout,
   onSwitchRole,
+  collapsed: externalCollapsed,
+  setCollapsed: externalSetCollapsed,
+  mobileOpen,
+  onCloseMobile,
 }) {
-  const [collapsed, setCollapsed] = useState(false);
+  // Support both controlled and uncontrolled collapsed state
+  const [internalCollapsed, setInternalCollapsed] = useState(false);
+  const isCollapsed = externalCollapsed !== undefined ? externalCollapsed : internalCollapsed;
+  const setIsCollapsed = externalSetCollapsed || setInternalCollapsed;
 
   const activeRole = user?.role || "analyst";
   const roleConfig = ROLE_CONFIGS[activeRole] || ROLE_CONFIGS.analyst;
   const navItems = roleConfig.tabs || [];
   const roleTasks = roleConfig.tasks || [];
 
+  const handleNavClick = (tabId) => {
+    setActiveTab(tabId);
+    if (onCloseMobile) {
+      onCloseMobile();
+    }
+  };
+
   return (
-    <aside className={`axiom-sidebar ${collapsed ? "collapsed" : ""}`}>
+    <aside
+      className={`axiom-sidebar ${isCollapsed ? "collapsed" : ""} ${
+        mobileOpen ? "mobile-open" : ""
+      }`}
+    >
       {/* 1. Brand Header */}
-      <div className="sidebar-brand">
-        <div className="brand-logo-mark">A</div>
-        {!collapsed && (
-          <div className="brand-titles">
-            <div className="brand-name">AXIOM</div>
-            <div className="brand-edition">SCORE ENGINE v1.2</div>
+      <div className={`sidebar-brand ${isCollapsed ? "collapsed" : ""}`}>
+        {isCollapsed ? (
+          <div className="collapsed-brand-stack">
+            <div
+              className="brand-logo-mark clickable"
+              onClick={() => setIsCollapsed(false)}
+              title="Click to Expand Sidebar"
+            >
+              A
+            </div>
+            <button
+              className="collapse-toggle-btn expand-btn"
+              onClick={() => setIsCollapsed(false)}
+              title="Expand Sidebar (▶)"
+              aria-label="Expand Sidebar"
+            >
+              ▶
+            </button>
           </div>
+        ) : (
+          <>
+            <div className="brand-logo-mark">A</div>
+            <div className="brand-titles">
+              <div className="brand-name">AXIOM</div>
+              <div className="brand-edition">SCORE ENGINE v1.2</div>
+            </div>
+            <button
+              className="collapse-toggle-btn collapse-btn"
+              onClick={() => setIsCollapsed(true)}
+              title="Collapse Sidebar (◀)"
+              aria-label="Collapse Sidebar"
+            >
+              ◀
+            </button>
+            {/* Mobile close button (shown only on mobile screens) */}
+            <button
+              className="mobile-sidebar-close-btn"
+              onClick={onCloseMobile}
+              title="Close Menu"
+              aria-label="Close Navigation Menu"
+            >
+              ✕
+            </button>
+          </>
         )}
-        <button
-          className="collapse-toggle-btn"
-          onClick={() => setCollapsed(!collapsed)}
-          title={collapsed ? "Expand Sidebar" : "Collapse Sidebar"}
-        >
-          {collapsed ? "▶" : "◀"}
-        </button>
       </div>
 
       {/* 2. Interactive Role Switcher Pill Group */}
-      {!collapsed && (
+      {!isCollapsed && (
         <div className="sidebar-role-selector">
           <div className="role-selector-header">
             <span className="role-selector-title">ACTIVE ROLE VIEW</span>
@@ -1174,25 +1239,25 @@ function Sidebar({
 
       {/* 3. Role-Dedicated Navigation Links */}
       <div className="sidebar-nav-section">
-        {!collapsed && <div className="nav-section-title">ROLE SCREENS</div>}
+        {!isCollapsed && <div className="nav-section-title">ROLE SCREENS</div>}
         <nav className="sidebar-nav">
           {navItems.map((item) => (
             <button
               key={item.id}
               className={`nav-item-btn ${activeTab === item.id ? "active" : ""}`}
-              onClick={() => setActiveTab(item.id)}
+              onClick={() => handleNavClick(item.id)}
               title={item.label}
             >
               <span className="nav-icon">{item.icon}</span>
-              {!collapsed && <span className="nav-label">{item.label}</span>}
-              {!collapsed && item.badge && <span className="nav-pill-badge">{item.badge}</span>}
+              {!isCollapsed && <span className="nav-label">{item.label}</span>}
+              {!isCollapsed && item.badge && <span className="nav-pill-badge">{item.badge}</span>}
             </button>
           ))}
         </nav>
       </div>
 
       {/* 4. Role Action Tasks Section */}
-      {!collapsed && roleTasks.length > 0 && (
+      {!isCollapsed && roleTasks.length > 0 && (
         <div className="sidebar-tasks-section">
           <div className="nav-section-title">ROLE TASKS</div>
           <div className="sidebar-tasks-list">
@@ -1200,7 +1265,7 @@ function Sidebar({
               <button
                 key={task.id}
                 className={`sidebar-task-btn ${activeTab === task.tab ? "active" : ""}`}
-                onClick={() => setActiveTab(task.tab)}
+                onClick={() => handleNavClick(task.tab)}
                 title={`Launch task: ${task.label}`}
               >
                 <span className="task-icon">{task.icon}</span>
@@ -1217,7 +1282,7 @@ function Sidebar({
         <div className="sidebar-footer">
           <div className="user-summary-card" onClick={onOpenProfile}>
             <div className="user-avatar-badge">{user.avatar || "U"}</div>
-            {!collapsed && (
+            {!isCollapsed && (
               <div className="user-info-text">
                 <div className="user-display-name">{user.name}</div>
                 <div className={`user-role-tag role-${user.role || "analyst"}`}>
@@ -1225,7 +1290,7 @@ function Sidebar({
                 </div>
               </div>
             )}
-            {!collapsed && (
+            {!isCollapsed && (
               <button
                 className="user-exit-btn"
                 onClick={(e) => {
@@ -3572,6 +3637,16 @@ function AppShell() {
   const [theme, setTheme] = useState(() => localStorage.getItem("axiom_theme") || "light");
   const [modelProvider, setModelProvider] = useState("gemini");
 
+  // Responsive Sidebar States
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    try {
+      return window.innerWidth > 768 && window.innerWidth < 1100;
+    } catch {
+      return false;
+    }
+  });
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
   // Modals & Drawers state
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [selectedCitation, setSelectedCitation] = useState(null);
@@ -3582,6 +3657,17 @@ function AppShell() {
     document.documentElement.setAttribute("data-theme", theme);
     localStorage.setItem("axiom_theme", theme);
   }, [theme]);
+
+  // Handle window resizing
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth >= 1024 && mobileMenuOpen) {
+        setMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, [mobileMenuOpen]);
 
   // Auth & Roles
   const auth = useAuth();
@@ -3604,6 +3690,9 @@ function AppShell() {
     if (newUser) {
       const cfg = ROLE_CONFIGS[newRole] || ROLE_CONFIGS.analyst;
       setActiveTab(cfg.defaultTab);
+    }
+    if (mobileMenuOpen) {
+      setMobileMenuOpen(false);
     }
   };
 
@@ -3651,7 +3740,15 @@ function AppShell() {
         />
       )}
 
-      {/* 2. DYNAMIC RBAC SIDEBAR */}
+      {/* 2. MOBILE BACKDROP OVERLAY */}
+      {mobileMenuOpen && (
+        <div
+          className="mobile-sidebar-backdrop active"
+          onClick={() => setMobileMenuOpen(false)}
+        />
+      )}
+
+      {/* 3. DYNAMIC RBAC SIDEBAR (DESKTOP + TABLET + MOBILE DRAWER) */}
       <Sidebar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
@@ -3659,9 +3756,13 @@ function AppShell() {
         onOpenProfile={() => setShowProfileModal(true)}
         onLogout={auth.logout}
         onSwitchRole={handleSwitchRole}
+        collapsed={sidebarCollapsed}
+        setCollapsed={setSidebarCollapsed}
+        mobileOpen={mobileMenuOpen}
+        onCloseMobile={() => setMobileMenuOpen(false)}
       />
 
-      {/* 3. MAIN WORKSPACE CONTAINER */}
+      {/* 4. MAIN WORKSPACE CONTAINER */}
       <div className="axiom-main-workspace">
         <Header
           activeTab={activeTab}
@@ -3675,9 +3776,10 @@ function AppShell() {
           onOpenProfile={() => setShowProfileModal(true)}
           isProcessing={chat.isProcessing}
           onSwitchRole={handleSwitchRole}
+          onToggleMobileMenu={() => setMobileMenuOpen(!mobileMenuOpen)}
         />
 
-        {/* 4. ACTIVE SCREEN VIEWPORT (STRICT ROLE-PER-VIEW) */}
+        {/* 5. ACTIVE SCREEN VIEWPORT (STRICT ROLE-PER-VIEW) */}
         <main className="axiom-screen-viewport">
           {/* ANALYST ROLE SCREENS */}
           {(activeTab === "analyst_inquiry" || activeTab === "chat") && (
@@ -3775,14 +3877,14 @@ function AppShell() {
         </main>
       </div>
 
-      {/* 5. CITATION SLIDE-OVER DRAWER */}
+      {/* 6. CITATION SLIDE-OVER DRAWER */}
       <CitationDrawer
         citation={selectedCitation}
         onClose={() => setSelectedCitation(null)}
         onOpenVisualizer={setVisualizerTarget}
       />
 
-      {/* 6. DOCUMENT VISUALIZER MODAL */}
+      {/* 7. DOCUMENT VISUALIZER MODAL */}
       {visualizerTarget && (
         <DocumentVisualizerModal
           target={visualizerTarget}
@@ -3790,7 +3892,7 @@ function AppShell() {
         />
       )}
 
-      {/* 7. PROFILE & SETTINGS MODAL */}
+      {/* 8. PROFILE & SETTINGS MODAL */}
       {showProfileModal && auth.user && (
         <ProfileModal
           user={auth.user}

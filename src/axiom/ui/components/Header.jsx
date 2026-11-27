@@ -13,6 +13,7 @@ export function Header({
   onOpenProfile,
   isProcessing,
   onSwitchRole,
+  onToggleMobileMenu,
 }) {
   const activeRole = user?.role || "analyst";
   const roleConfig = ROLE_CONFIGS[activeRole] || ROLE_CONFIGS.analyst;
@@ -21,7 +22,7 @@ export function Header({
     // Analyst Screens
     analyst_inquiry: {
       title: "Reasoning Studio",
-      subtitle: "SCORE Cyclical Reasoning • Multi-Hop Contractual Traversal",
+      subtitle: "SCORE Cyclical Reasoning • Multi-Hop Clause Traversal",
     },
     analyst_diff: {
       title: "Contract Contradiction Studio",
@@ -29,7 +30,7 @@ export function Header({
     },
     analyst_vault: {
       title: "Contract & Filing Vault",
-      subtitle: "Isolated Data Room • Markdown Table & Footnote Extraction",
+      subtitle: "Isolated Data Room • Table & Footnote Extraction",
     },
 
     // Auditor Screens
@@ -39,11 +40,11 @@ export function Header({
     },
     auditor_proofs: {
       title: "Zero-Hallucination Proofs",
-      subtitle: "DocGrader & HallucinationGrader Verification • Epistemic Refusals",
+      subtitle: "DocGrader & HallucinationGrader Verification",
     },
     auditor_cert: {
       title: "Cryptographic Certificate Center",
-      subtitle: "SOC-2 Type II Certified Reports • SHA-256 Chain of Custody",
+      subtitle: "SOC-2 Type II Certified Reports • SHA-256 Ledger",
     },
     auditor_vault: {
       title: "Compliance Document Reviewer",
@@ -53,19 +54,19 @@ export function Header({
     // Admin Screens
     admin_telemetry: {
       title: "Platform Telemetry & Health",
-      subtitle: "SCORE Engine Status • Qdrant Vector Store & Latency Diagnostics",
+      subtitle: "SCORE Engine Status • Qdrant Vector Store & Latency",
     },
     admin_partitions: {
       title: "Tenant Partition Manager",
-      subtitle: "Cross-Tenant Partition Isolation • Quotas & Data Governance",
+      subtitle: "Cross-Tenant Partition Isolation • Quotas & Governance",
     },
     admin_benchmarks: {
       title: "RAGAS Quality Benchmarks",
-      subtitle: "Golden Dataset Evaluation Suite • Automated Edge Case Regression",
+      subtitle: "Golden Dataset Evaluation Suite • Regression Testing",
     },
     admin_governance: {
       title: "Master Knowledge Governance",
-      subtitle: "Global Index Orchestration • Document Partitioning & Deletion",
+      subtitle: "Global Index Orchestration • Document Partitioning",
     },
 
     // Legacy fallbacks
@@ -80,18 +81,31 @@ export function Header({
 
   return (
     <header className="axiom-topbar">
-      {/* 1. Left Breadcrumbs & Context Title */}
-      <div className="topbar-breadcrumb-zone">
-        <div className="breadcrumb-nav">
-          <span className="breadcrumb-root">Axiom</span>
-          <span className="breadcrumb-sep">/</span>
-          <span className={`breadcrumb-role-pill role-${activeRole}`}>
-            {roleConfig.icon} {roleConfig.label}
-          </span>
-          <span className="breadcrumb-sep">/</span>
-          <span className="breadcrumb-current">{currentMeta.title}</span>
+      {/* 1. Left Area: Hamburger Button + Breadcrumb Navigation Zone */}
+      <div className="topbar-left-zone">
+        <button
+          className="mobile-hamburger-btn"
+          onClick={onToggleMobileMenu}
+          title="Toggle Navigation Menu"
+          aria-label="Toggle Navigation Menu"
+        >
+          <span className="hamburger-bar" />
+          <span className="hamburger-bar" />
+          <span className="hamburger-bar" />
+        </button>
+
+        <div className="topbar-breadcrumb-zone">
+          <div className="breadcrumb-nav">
+            <span className="breadcrumb-root">Axiom</span>
+            <span className="breadcrumb-sep">/</span>
+            <span className={`breadcrumb-role-pill role-${activeRole}`}>
+              {roleConfig.icon} {roleConfig.shortLabel || roleConfig.label}
+            </span>
+            <span className="breadcrumb-sep">/</span>
+            <span className="breadcrumb-current" title={currentMeta.title}>{currentMeta.title}</span>
+          </div>
+          <div className="topbar-subtitle" title={currentMeta.subtitle}>{currentMeta.subtitle}</div>
         </div>
-        <div className="topbar-subtitle">{currentMeta.subtitle}</div>
       </div>
 
       {/* 2. Right Controls & Telemetry */}
@@ -106,9 +120,9 @@ export function Header({
               onChange={(e) => setActiveTenant(e.target.value)}
               title="Administrator Cross-Tenant Partition Selector"
             >
-              <option value="default_tenant">Master Enterprise Vault (default_tenant)</option>
-              <option value="legal_contracts">Legal & Compliance Vault (legal_contracts)</option>
-              <option value="financial_filings">Financial Filings (financial_filings)</option>
+              <option value="default_tenant">Master Enterprise Vault</option>
+              <option value="legal_contracts">Legal & Compliance Vault</option>
+              <option value="financial_filings">Financial Filings</option>
               {user?.default_tenant && user.default_tenant !== "default_tenant" && (
                 <option value={user.default_tenant}>Private Vault ({user.default_tenant})</option>
               )}
@@ -140,7 +154,7 @@ export function Header({
         {/* Engine Status Pulse */}
         <div className={`engine-status-chip ${isProcessing ? "active" : "ready"}`}>
           <span className="status-dot" />
-          <span>{isProcessing ? "Reasoning & Grading..." : "SCORE Grounded"}</span>
+          <span className="status-text">{isProcessing ? "Reasoning & Grading..." : "SCORE Grounded"}</span>
         </div>
 
         {/* Theme Toggle */}
